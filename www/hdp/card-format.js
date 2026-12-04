@@ -1,0 +1,1 @@
+(function(r){function t(n,o){const e=typeof o=="string"?o.trim().replace(/\s+/g," "):"";if(n!=="black"||!e)return e;const _=e.replace(/_(?:\s*_)+/g,"________");return _.includes("________")||/\?$/.test(_)?_:_.replace(/[.!…]+$/u,"").trimEnd()+" ________."}typeof module=="object"&&module.exports?module.exports=t:r.formatCard=t})(typeof window>"u"?globalThis:window);
