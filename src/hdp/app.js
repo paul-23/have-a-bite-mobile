@@ -261,7 +261,7 @@ function selectedCategories(id){return [...$(id).querySelectorAll("input:checked
 function renderCategories(id,selected){$(id).replaceChildren(...categoryMeta.map(c=>{const label=document.createElement("label");label.className="category-tile";const input=document.createElement("input");input.type="checkbox";input.value=c.id;input.checked=selected.includes(c.id);const icon=document.createElement("span");icon.className="category-icon";icon.textContent=c.emoji;const name=document.createElement("span");name.textContent=c.name;label.append(input,icon,name);return label;}));}
 renderCategories("create-categories",categoryMeta.map(c=>c.id));
 
-window.returnToLobby=()=>{if(roomCode){if(!window.confirm("¿Salir de la sala y volver a Have a Bite?"))return;if(!socket.connected){toast("Sin conexión. Espera a que se restablezca.");return;}emitAck("leaveRoom",{},()=>{resetHome();location.assign("../index.html");});}else if(!pending)location.assign("../index.html");};
+window.returnToLobby=()=>{if(roomCode){if(!window.confirm("¿Salir de la sala y volver a Have a Bite?"))return;if(!socket.connected){toast("Sin conexión. Espera a que se restablezca.");return;}emitAck("leaveRoom",{},()=>{resetHome();location.replace("../index.html");});}else if(!pending)location.replace("../index.html");};
 $("portal-back").addEventListener("click",e=>{e.preventDefault();window.returnToLobby();});
 $("return-lobby").addEventListener("click",window.returnToLobby);
 socket.on("connect_error",()=>{$("connection-state").textContent="Conectando…";});

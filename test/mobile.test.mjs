@@ -5,3 +5,6 @@ const base='https://hdp-online.onrender.com/';
 test('enlace público',()=>assert.equal(invitationUrl(base,'ABC234'),base+'?room=ABC234'));
 test('código y enlace pegado',()=>{assert.equal(roomCodeFromUrl('abc234',base),'ABC234');assert.equal(roomCodeFromUrl(base+'?room=abc234',base),'ABC234');});
 test('rechaza entradas inválidas',()=>{assert.equal(roomCodeFromUrl('https://evil.example/?room=ABC234',base),null);assert.equal(roomCodeFromUrl('OOOOOO',base),null);assert.throws(()=>invitationUrl('http://localhost','ABC234'));});
+import {isBackSwipe} from '../src/mobile-utils.js';
+test('deslizamiento desde el borde',()=>assert.equal(isBackSwipe({x:10,y:100,time:0},{x:130,y:110,time:300},390),true));
+test('ignora desplazamientos verticales, lentos y fuera del borde',()=>{for(const [a,b] of [[{x:30,y:0,time:0},{x:160,y:0,time:200}],[{x:10,y:0,time:0},{x:150,y:120,time:200}],[{x:10,y:0,time:0},{x:150,y:0,time:900}]])assert.equal(isBackSwipe(a,b,390),false)});

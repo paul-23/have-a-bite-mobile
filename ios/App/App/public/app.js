@@ -1,1 +1,1 @@
-const notice=document.getElementById("notice");for(const e of document.querySelectorAll("[data-game]"))e.href=`./${e.dataset.game}/index.html`;document.getElementById("close").addEventListener("click",()=>notice.close()),document.getElementById("year").textContent=new Date().getFullYear();
+const notice=document.getElementById("notice");for(const e of document.querySelectorAll("[data-game]"))e.href=`./${e.dataset.game}/index.html`;document.getElementById("close").addEventListener("click",()=>notice.close());

@@ -1,6 +1,6 @@
-# Have a Bite Mobile 2.0
+# Have a Bite Mobile 3.0
 
-Cinco juegos integrados localmente en Android e iOS con Capacitor 8: HDP, Virus!, Dobble, The Mind y Alto el Lápiz. Las interfaces, cartas y reglas provienen de los cinco proyectos anteriores. El lobby mantiene su diseño. Los clientes usan Socket.IO sobre WebSocket seguro, no cargan las páginas remotas como interfaz. Se necesita internet para jugar.
+Cinco juegos integrados localmente en Android e iOS con Capacitor 8: HDP, Virus!, Dobble, The Mind y Alto el Lápiz. Las interfaces, cartas y reglas provienen de los cinco proyectos anteriores. El lobby conserva sus cinco tarjetas y su identidad visual con una presentación móvil más compacta. Los clientes usan Socket.IO sobre WebSocket seguro, no cargan las páginas remotas como interfaz. Se necesita internet para jugar.
 
 ## Configuración
 
@@ -43,4 +43,8 @@ Configura Signing & Capabilities. Omite ios:init si ya existe la carpeta iOS.
 
 ## Validación
 
-42 pruebas unitarias originales superadas (3 de invitaciones, 12 HDP, 3 Virus!, 3 Dobble, 11 The Mind, 10 Stop). Se comprobó la sintaxis de los clientes adaptados. No se han instalado dependencias ni compilado APK/iOS en este entorno; faltan pruebas reales de conexión, interfaz y ciclo de vida móvil. No se garantiza compatibilidad con modificaciones de servidores posteriores a los ZIP originales. Antes de publicar comprueba partidas mixtas web/móvil, teclado, reconexión y enlaces, y revisa licencias, privacidad, moderación y clasificación por edad.
+44 pruebas unitarias superadas (3 de invitaciones, 2 de navegación gestual, 12 HDP, 3 Virus!, 3 Dobble, 11 The Mind, 10 Stop). Se comprobó la sintaxis de los clientes adaptados. No se han instalado dependencias ni compilado APK/iOS en este entorno; faltan pruebas reales de conexión, interfaz y ciclo de vida móvil. No se garantiza compatibilidad con modificaciones de servidores posteriores a los ZIP originales. Antes de publicar comprueba partidas mixtas web/móvil, teclado, reconexión y enlaces, y revisa licencias, privacidad, moderación y clasificación por edad.
+
+## Cambios de interfaz 3.0
+
+Cabeceras compactas persistentes, botón de regreso en los cinco juegos, eliminación de pies de página y bloques promocionales, protección de áreas seguras, controles táctiles y bloqueo del zoom de página. En iOS, el gesto horizontal desde el borde izquierdo es implementado dentro de la aplicación (no es el gesto nativo de UINavigationController); utiliza la misma confirmación de salida que el botón de regreso. En Android se conserva la navegación mediante el botón del sistema. Si hay un campo de texto enfocado, el retroceso lo desenfoca primero. Las reglas, mazos, servidores y protocolos de red no cambian. Las pruebas físicas de gestos, teclado, zoom, áreas seguras y compilación siguen pendientes. No se debe sustituir una URL configurada localmente por el valor vacío de Stop al actualizar.

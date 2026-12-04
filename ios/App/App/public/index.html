@@ -2,28 +2,26 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#101016" />
     <title>Have a bite — Juegos entre amigos</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="mobile.css" />
     <script src="config.js" defer></script>
     <script src="bridge.js" defer></script>
     <script src="app.js" defer></script>
   </head>
-  <body>
+  <body data-screen="lobby">
     <header>
       <a class="logo" href="./" aria-label="La Mesa, inicio"
         ><span class="logo-icon">△</span> have a bite<span class="dot">.</span></a
-      ><span class="online"><i></i> CLUB DE JUEGOS</span>
+      >
     </header>
     <main>
       <section class="hero">
-        <div class="eyebrow"><span></span> TU GRUPO. TUS REGLAS. TU MESA.</div>
+        
         <h1>Hoy se <em>juega.</em></h1>
-        <p>
-          Reúne a tus amigos, elige vuestro juego y que empiece el caos. La
-          mejor parte de la noche está aquí.
-        </p>
+        
       </section>
       <section aria-labelledby="games-title">
         <div class="section-head">
@@ -151,38 +149,9 @@
           </article>
         </div>
       </section>
-      <section class="how">
-        <div>
-          <span class="eyebrow">SIN COMPLICACIONES</span>
-          <h2>De cero a partida<br />en segundos.</h2>
-        </div>
-        <div class="steps">
-          <div>
-            <span>01</span>
-            <p>
-              <strong>Elige un juego</strong>Hay uno para cada tipo de noche.
-            </p>
-          </div>
-          <div>
-            <span>02</span>
-            <p>
-              <strong>Crea tu sala</strong>Comparte el enlace con tus amigos.
-            </p>
-          </div>
-          <div>
-            <span>03</span>
-            <p>
-              <strong>Que empiece el juego</strong>Desde el móvil o el
-              ordenador.
-            </p>
-          </div>
-        </div>
-      </section>
+      
     </main>
-    <footer>
-      <span>© <span id="year">2026</span> LA MESA · PROYECTO NO OFICIAL</span
-      ><span>HECHO PARA JUGAR ENTRE AMIGOS <b>♥</b></span>
-    </footer>
+    
     <dialog id="notice">
       <h2>Este juego aún no tiene enlace</h2>
       <p>

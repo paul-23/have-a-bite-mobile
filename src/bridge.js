@@ -4,7 +4,7 @@ import { Browser } from '@capacitor/browser';
 import { Share } from '@capacitor/share';
 import { Clipboard } from '@capacitor/clipboard';
 import { io } from 'socket.io-client';
-import { invitationUrl, roomCodeFromUrl } from './mobile-utils.js';
+import { invitationUrl, roomCodeFromUrl, isBackSwipe } from './mobile-utils.js';
 const native=Capacitor.isNativePlatform();
 const game=location.pathname.match(/\/(hdp|virus|dobble|mind|stop)\/(?:index\.html)?$/)?.[1];
 const base=window.GAME_URLS?.[game];
@@ -20,6 +20,39 @@ window.mobile={
  async shareRoom(code){if(!code)return;let url;try{url=window.mobile.invitation(code);if(await window.mobile.share(url))return;}catch(e){if(e.name==='AbortError'||/cancel/i.test(e.message||''))return;}if(!url){alert('Configura la URL pública del juego.');return;}try{if(await window.mobile.copy(url)){alert('Enlace copiado');return;}}catch{}prompt('Copia la invitación:',url);},
  async open(url){if(native)await Browser.open({url});else location.assign(url);},
  bindGame(socket,back){document.querySelectorAll('[data-portal-back]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();back();}));window.addEventListener('hab-resume',()=>{if(/^https:\/\//.test(base||'')&&!socket.connected)socket.connect();});if(base&&/^https:\/\//.test(base))socket.connect();},
- leaveToLobby(socket,session,event,clear){const go=()=>{clear();socket.disconnect();location.assign('../index.html');};if(!session){go();return;}if(!confirm('¿Salir de la sala y volver a Have a Bite?'))return;if(!socket.connected){go();return;}socket.timeout(5000).emit(event,{},(err,res)=>{if(err||!res?.ok){if(!confirm('No se pudo confirmar la salida. ¿Volver al lobby igualmente?'))return;}go();});}
+ leaveToLobby(socket,session,event,clear){const go=()=>{clear();socket.disconnect();location.replace('../index.html');};if(!session){go();return;}if(!confirm('¿Salir de la sala y volver a Have a Bite?'))return;if(!socket.connected){go();return;}socket.timeout(5000).emit(event,{},(err,res)=>{if(err||!res?.ok){if(!confirm('No se pudo confirmar la salida. ¿Volver al lobby igualmente?'))return;}go();});}
 };
-if(native){App.addListener('backButton',()=>{if(game){window.returnToLobby?.();return;}const dialog=document.querySelector('dialog[open]');if(dialog)dialog.close();else App.exitApp();});App.addListener('appStateChange',({isActive})=>{if(isActive&&game)window.dispatchEvent(new Event('hab-resume'));});}
+function handleBack(){
+ const dialog=document.querySelector('dialog[open]');
+ if(dialog){dialog.close();return;}
+ const focused=document.activeElement;
+ if(focused?.matches('input,textarea,[contenteditable=true]')){focused.blur();return;}
+ if(game){window.returnToLobby?.();return;}
+ if(Capacitor.getPlatform()==='android')App.exitApp();
+}
+if(native){
+ App.addListener('backButton',handleBack);
+ App.addListener('appStateChange',({isActive})=>{if(isActive&&game)window.dispatchEvent(new Event('hab-resume'));});
+}
+if(native&&Capacitor.getPlatform()==='ios'&&game){
+ let start=null;
+ document.addEventListener('touchstart',e=>{
+  start=null;
+  if(e.touches.length!==1||e.target.closest('input,textarea,select,button,a,[contenteditable],dialog'))return;
+  const t=e.touches[0];
+  if(t.clientX>24)return;
+  for(let n=e.target;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return;}
+  start={x:t.clientX,y:t.clientY,time:performance.now(),id:t.identifier};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{if(e.touches.length!==1)start=null;},{passive:true});
+ document.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+ document.addEventListener('touchend',e=>{
+  const first=start;start=null;if(!first)return;
+  const t=Array.from(e.changedTouches).find(t=>t.identifier===first.id);
+  if(t&&isBackSwipe(first,{x:t.clientX,y:t.clientY,time:performance.now()},innerWidth))handleBack();
+ },{passive:true});
+}
+if(native){
+ for(const name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault();},{passive:false});
+}
