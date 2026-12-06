@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Share } from '@capacitor/share';
@@ -12,11 +12,13 @@ try{if(window.parent&&window.parent!==window)host=window.parent.habIOSHost||null
 const native=!!host||Capacitor.isNativePlatform();
 const platform=host?.platform||Capacitor.getPlatform();
 const ios=native&&platform==='ios';
+const android=native&&platform==='android';
 const persistent=native&&(platform==='ios'||platform==='android');
 const frameFallbackKey=platform==='ios'?'hab-ios-no-frame':'hab-android-no-frame';
 const nativeAPI=host?.api||{Share,Clipboard,Browser};
 const game=location.pathname.match(/\/(hdp|virus|dobble|mind|stop)\/(?:index\.html)?$/)?.[1];
 const games=window.GAME_URLS||{},base=games[game],inviteOrigin=window.HAB_INVITE_ORIGIN;
+const syncStatusBar=screenName=>{if(!android||host)return;void SystemBars.setStyle({bar:SystemBarType.StatusBar,style:screenName==='stop'?SystemBarsStyle.Light:SystemBarsStyle.Dark}).catch(()=>{});};
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const keys={hdp:'hdp-session',virus:'virus-session',dobble:'dobble-session',mind:'mind-session',stop:'altoSession'};
 const options={transports:['websocket'],autoConnect:false,reconnection:true,reconnectionDelay:500,reconnectionDelayMax:5000,timeout:15000};
@@ -57,6 +59,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted){navigating=false;leaving=
 if(native){
  document.documentElement.classList.add('hab-native');
  if(ios)document.documentElement.classList.add('hab-ios');
+ if(android)document.documentElement.classList.add('hab-android');
+ syncStatusBar(game);
  const layer=document.createElement('div');layer.className='hab-screen';
  for(const el of [...document.body.children])if(!['SCRIPT','STYLE','LINK'].includes(el.tagName))layer.append(el);
  document.body.prepend(layer);screen=layer;
@@ -80,13 +84,13 @@ if(persistent&&!host&&!game&&!sessionStorage.getItem(frameFallbackKey)){
   try{await a.finished;}catch{return;}if(f.motion!==a)return;move(f,x);f.motion=null;a.cancel();freeze(f,false);
  };
  const apiFor=child=>active?.contentWindow===child?active:opening?.contentWindow===child?opening:null;
- const enableLobby=()=>{screen.inert=false;screen.classList.remove('hab-covered');if(edge)edge.hidden=true;offset=0;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;};
+ const enableLobby=()=>{syncStatusBar(null);screen.inert=false;screen.classList.remove('hab-covered');if(edge)edge.hidden=true;offset=0;if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;};
  const disableLobby=()=>{screen.inert=true;screen.classList.add('hab-covered');if(edge)edge.hidden=false;};
  const flushInvite=()=>{if(!queuedInvite||shell.pending)return;const value=queuedInvite;queuedInvite=null;void routeInvitation(value);};
  const ready=child=>{
   const f=opening;if(!f||f.contentWindow!==child)return;
   try{if(!child.mobile?.embedded||!child.mobile.initialized)return;}catch{return;}
-  clearTimeout(f.timer);copyInsets(child);const old=active;active=f;opening=null;disableLobby();
+  clearTimeout(f.timer);copyInsets(child);const old=active;active=f;opening=null;disableLobby();syncStatusBar(new URL(f.src,location.href).pathname.split('/')[1]);
   move(f,old||!motion()?0:innerWidth);f.style.visibility='visible';if(old)dispose(old);
   void tween(f,0,220).then(flushInvite);
  };
