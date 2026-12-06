@@ -40,6 +40,14 @@ if(platform==='android'){
  const re=/(<style\s+name="AppTheme.NoActionBarLaunch"[^>]*>)([\s\S]*?)(<\/style>)/;
  if(!re.test(style))throw Error('No se encuentra AppTheme.NoActionBarLaunch');
  style=style.replace(re,(_,a,b,c)=>{b=b.replace(/<item name="(?:android:background|windowSplashScreenBackground|windowSplashScreenAnimatedIcon|postSplashScreenTheme)">[\s\S]*?<\/item>/g,'');return a+b+'\n        <item name="android:background">@drawable/hab_splash</item>\n        <item name="windowSplashScreenBackground">@color/hab_launch_background</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/hab_launch_icon</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>\n    '+c;});await put(styles,style);
+ const applyStatusTheme=(source)=>source.replace(/(<style\s+name="AppTheme(?:\.NoActionBar|\.NoActionBarLaunch)?"[^>]*>)([\s\S]*?)(<\/style>)/g,(_,a,b,c)=>{
+  b=b.replace(/<item name="android:(?:statusBarColor|windowLightStatusBar|windowBackground)">[\s\S]*?<\/item>/g,'');
+  return a+b+'\n        <item name="android:statusBarColor">@color/hab_launch_background</item>\n        <item name="android:windowLightStatusBar">false</item>\n        <item name="android:windowBackground">@color/hab_launch_background</item>\n    '+c;
+ });
+ await put(styles,applyStatusTheme(style));
+ for(const qualifier of ['values-night','values-v23','values-v27','values-v31','values-night-v31']){
+  const file=res+qualifier+'/styles.xml';if(await exists(at(file)))await put(file,applyStatusTheme(await readFile(at(file),'utf8')));
+ }
  console.log('Android: App Link y recursos actualizados. '+(original?'Icono iOS reutilizado.':'Icono alternativo incluido.'));
 }else if(platform==='ios'){
  const assets='ios/App/App/Assets.xcassets/';

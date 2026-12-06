@@ -18,7 +18,18 @@ const frameFallbackKey=platform==='ios'?'hab-ios-no-frame':'hab-android-no-frame
 const nativeAPI=host?.api||{Share,Clipboard,Browser};
 const game=location.pathname.match(/\/(hdp|virus|dobble|mind|stop)\/(?:index\.html)?$/)?.[1];
 const games=window.GAME_URLS||{},base=games[game],inviteOrigin=window.HAB_INVITE_ORIGIN;
-const syncStatusBar=screenName=>{if(!android||host)return;void SystemBars.setStyle({bar:SystemBarType.StatusBar,style:screenName==='stop'?SystemBarsStyle.Light:SystemBarsStyle.Dark}).catch(()=>{});};
+let statusScreen=game, statusStyle=null;
+const syncStatusBar=screenName=>{
+ if(!android||host)return;
+ statusScreen=screenName;
+ const probe=document.createElement('div');probe.className='hab-safe-probe';document.body.append(probe);
+ const top=parseFloat(getComputedStyle(probe).getPropertyValue('padding-top'))||0;probe.remove();
+ const style=screenName==='stop'&&top>0?SystemBarsStyle.Light:SystemBarsStyle.Dark;
+ if(statusStyle===style)return;
+ statusStyle=style;
+ try{void SystemBars.setStyle({bar:SystemBarType.StatusBar,style}).catch(()=>{if(statusStyle===style)statusStyle=null;});}catch{statusStyle=null;}
+};
+if(android&&!host){window.addEventListener('resize',()=>syncStatusBar(statusScreen),{passive:true});window.addEventListener('orientationchange',()=>syncStatusBar(statusScreen),{passive:true});}
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const keys={hdp:'hdp-session',virus:'virus-session',dobble:'dobble-session',mind:'mind-session',stop:'altoSession'};
 const options={transports:['websocket'],autoConnect:false,reconnection:true,reconnectionDelay:500,reconnectionDelayMax:5000,timeout:15000};

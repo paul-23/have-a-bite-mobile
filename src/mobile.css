@@ -128,3 +128,6 @@ html.hab-android .hab-screen{padding-left:0;padding-right:0}
 html.hab-android .hab-screen>header{padding-left:max(12px,var(--hab-safe-left,env(safe-area-inset-left,0px)));padding-right:max(12px,var(--hab-safe-right,env(safe-area-inset-right,0px)))}
 html.hab-android .hab-screen>main{padding-left:max(14px,var(--hab-safe-left,env(safe-area-inset-left,0px)));padding-right:max(14px,var(--hab-safe-right,env(safe-area-inset-right,0px)))}
 html.hab-android .hab-safe-probe{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+
+html.hab-android{background:#101016}
+html.hab-android .hab-screen>header{background-color:var(--hab-bar,#101016);background-image:none}
