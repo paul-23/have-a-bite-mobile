@@ -10,7 +10,10 @@ import { invitationUrl, roomCodeFromUrl, parseDeepLink, appInvitationUrl, shareP
 let host=null;
 try{if(window.parent&&window.parent!==window)host=window.parent.habIOSHost||null;}catch{}
 const native=!!host||Capacitor.isNativePlatform();
-const ios=!!host||(native&&Capacitor.getPlatform()==='ios');
+const platform=host?.platform||Capacitor.getPlatform();
+const ios=native&&platform==='ios';
+const persistent=native&&(platform==='ios'||platform==='android');
+const frameFallbackKey=platform==='ios'?'hab-ios-no-frame':'hab-android-no-frame';
 const nativeAPI=host?.api||{Share,Clipboard,Browser};
 const game=location.pathname.match(/\/(hdp|virus|dobble|mind|stop)\/(?:index\.html)?$/)?.[1];
 const games=window.GAME_URLS||{},base=games[game],inviteOrigin=window.HAB_INVITE_ORIGIN;
@@ -43,7 +46,7 @@ function navigate(url,back=false){
  const target=new URL(url,location.href);const finish=()=>location.replace(target.href);
  if(host&&back)return host.close(window);
  if(shell&&shell.accepts(target)){shell.open(target);navigating=false;return;}
- if(ios){finish();return;}
+ if(persistent){finish();return;}
  if(!native||!motion()||!screen.animate){finish();return;}
  showUnderlay(true);const width=screen.clientWidth||innerWidth;
  const distance=back?width:Math.min(42,width*.1);const targetX=back?width:-distance;
@@ -58,9 +61,9 @@ if(native){
  for(const el of [...document.body.children])if(!['SCRIPT','STYLE','LINK'].includes(el.tagName))layer.append(el);
  document.body.prepend(layer);screen=layer;
  if(!host){underlay=document.createElement('div');underlay.className='hab-underlay';underlay.hidden=true;underlay.setAttribute('aria-hidden','true');document.body.prepend(underlay);}
- if(!host&&(game||ios)){edge=document.createElement('div');edge.className='hab-edge';edge.setAttribute('aria-hidden','true');if(!game){edge.hidden=true;edge.classList.add('hab-host-edge');}document.body.append(edge);}
+ if(!host&&(game||persistent)){edge=document.createElement('div');edge.className='hab-edge';edge.setAttribute('aria-hidden','true');if(!game){edge.hidden=true;edge.classList.add('hab-host-edge');}document.body.append(edge);}
 }
-if(ios&&!host&&!game&&!sessionStorage.getItem('hab-ios-no-frame')){
+if(persistent&&!host&&!game&&!sessionStorage.getItem(frameFallbackKey)){
  const probe=document.createElement('div');probe.className='hab-safe-probe';document.body.append(probe);
  let active=null,opening=null,queuedInvite=null,returnFocus=null;
  const insetNames=['top','right','bottom','left'];
@@ -88,13 +91,13 @@ if(ios&&!host&&!game&&!sessionStorage.getItem('hab-ios-no-frame')){
   void tween(f,0,220).then(flushInvite);
  };
  shell={
-  api:nativeAPI,accepts:validTarget,
+  api:nativeAPI,platform,accepts:validTarget,
   open(target){
    if(!validTarget(target)||opening)return;
    if(!active)returnFocus=document.activeElement;
    const f=document.createElement('iframe');f.className='hab-game-frame';f.title=titles[target.pathname.split('/')[1]]||'Juego';f.x=0;f.style.visibility='hidden';f.src=target.href;opening=f;
    f.addEventListener('load',()=>{if(opening===f)ready(f.contentWindow);});
-   f.timer=setTimeout(()=>{if(opening!==f)return;opening=null;dispose(f);sessionStorage.setItem('hab-ios-no-frame','1');if(!active)enableLobby();location.replace(target.href);},4500);
+   f.timer=setTimeout(()=>{if(opening!==f)return;opening=null;dispose(f);sessionStorage.setItem(frameFallbackKey,'1');if(!active)enableLobby();location.replace(target.href);},4500);
    document.body.append(f);
   },
   ready,
@@ -204,7 +207,7 @@ if(edge){
  },{passive:true});
  edge.addEventListener('pointermove',e=>{
   const g=gesture;if(!g||g.id!==e.pointerId)return;const x=e.clientX-g.x,y=Math.abs(e.clientY-g.y),now=performance.now();
-  if(!g.drag){if(x< -8||y>12&&y>Math.max(0,x)*.8){cancel();return;}if(x<7)return;g.drag=true;screen.classList.add('hab-moving');if(shell?.current)shell.freezeActive(true);if(!ios||host)showUnderlay(true);}
+  if(!g.drag){if(x< -8||y>12&&y>Math.max(0,x)*.8){cancel();return;}if(x<7)return;g.drag=true;screen.classList.add('hab-moving');if(shell?.current)shell.freezeActive(true);if(!shell?.current&&(!ios||host))showUnderlay(true);}
   const dt=now-g.lastT;if(dt>0)g.velocity=(e.clientX-g.lastX)/dt;g.lastX=e.clientX;g.lastT=now;
   if(motion()&&(!ios||host||shell?.current))queuePosition(Math.max(0,Math.min(g.width,x)));
  },{passive:true});

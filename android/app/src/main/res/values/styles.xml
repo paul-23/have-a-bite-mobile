@@ -34,6 +34,11 @@
         
         
     
+        
+        
+        
+        
+    
         <item name="android:background">@drawable/hab_splash</item>
         <item name="windowSplashScreenBackground">@color/hab_launch_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/hab_launch_icon</item>
