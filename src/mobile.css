@@ -44,12 +44,12 @@ html{background:#101016}
 
 html.hab-native{height:100%;overflow:hidden;overscroll-behavior:none}
 html.hab-native body{height:100%;min-height:0;padding:0;overflow:hidden;overscroll-behavior:none}
-.hab-screen{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:inherit;isolation:isolate;scroll-padding-top:calc(68px + env(safe-area-inset-top,0px));z-index:1}
+.hab-screen{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:inherit;isolation:isolate;scroll-padding-top:calc(56px + env(safe-area-inset-top,0px));z-index:1}
 .hab-screen.hab-moving{will-change:transform;pointer-events:none}
 .hab-moving #toast{visibility:hidden}
 .hab-moving .orb,.hab-moving .art *,.hab-moving .preview *,.hab-moving .hero-art *,.hab-moving .orbit{animation-play-state:paused!important}
-.hab-underlay{position:fixed;inset:0;z-index:0;background:#101016;color:#f7f6f2;display:grid;place-items:center;pointer-events:none}
-.hab-edge{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));bottom:env(safe-area-inset-bottom,0px);left:0;width:14px;touch-action:pan-y;z-index:25;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hab-underlay{position:fixed;inset:0;z-index:0;background:#101016;color:#f7f6f2;pointer-events:none}
+.hab-edge{position:fixed;top:calc(56px + env(safe-area-inset-top,0px));bottom:env(safe-area-inset-bottom,0px);left:0;width:14px;touch-action:pan-y;z-index:25;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hab-edge:active{cursor:grabbing}
 .hab-underlay[hidden]{display:none!important}
 :is(body,.hab-screen)>header [data-hab-connection]{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;max-width:none;white-space:nowrap;font:650 clamp(10px,2.7vw,12px)/1.2 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:inherit;opacity:.9;min-height:26px;margin-left:auto}
@@ -65,7 +65,6 @@ body[data-screen=stop] [data-hab-connection][data-status=offline]::before{backgr
 .hab-wordmark .hab-mark,.hab-wordmark .hab-dot{color:#d8fa65}
 .hab-wordmark .hab-mark{font-size:1.04em;line-height:1;font-weight:900;letter-spacing:0}
 .hab-wordmark .hab-dot{margin-left:-7px;transform-origin:center 75%}
-.hab-underlay .hab-wordmark{font-size:26px;opacity:.7}
 .hab-splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#101016;opacity:1;transition:opacity 220ms ease;pointer-events:auto}
 .hab-splash .hab-wordmark{transform:translateY(-2px)}
 .hab-splash .hab-mark{transform:translateX(2.5em) scale(1.55)}
@@ -100,3 +99,8 @@ body:not([data-screen=lobby]) header [data-hab-connection]{flex-shrink:0}
 .hab-dialog-legacy{position:fixed;inset:0;box-shadow:0 0 0 100vmax #080910b3,0 16px 48px #0004}
 @media(hover:none){body .room-btn:hover:not(:disabled),body .hab-room-actions button:hover:not(:disabled),body #share:hover:not(:disabled),body #share-room:hover:not(:disabled),body #leave:hover:not(:disabled),body form button:hover:not(:disabled){transform:none}body .room-btn:active:not(:disabled),body .hab-room-actions button:active:not(:disabled),body #share:active:not(:disabled),body #share-room:active:not(:disabled),body #leave:active:not(:disabled){opacity:.82}}
 @media(max-width:360px){body[data-screen=stop] header .logo{font-size:14px;letter-spacing:-.4px}:is(body,.hab-screen)>header [data-hab-connection]{gap:5px;font-size:10px}}
+
+html.hab-native .hab-screen>header{box-sizing:border-box;top:0;height:calc(56px + env(safe-area-inset-top,0px));min-height:calc(56px + env(safe-area-inset-top,0px));max-height:none;padding-block:calc(5px + env(safe-area-inset-top,0px)) 5px;margin-block:0;align-items:center}
+html.hab-native .hab-screen>header::before{content:none}
+html.hab-native .hab-screen>header .hab-back{width:44px;height:44px;min-height:44px;flex-basis:44px;border-radius:13px}
+html.hab-native body[data-screen=lobby] .hab-screen>header{justify-content:flex-start}

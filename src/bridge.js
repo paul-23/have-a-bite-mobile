@@ -33,6 +33,7 @@ async function animateTo(x,duration){
 async function settle(){await animateTo(0,170);if(!navigating)clearMotion();}
 function navigate(url,back=false){
  if(navigating)return;navigating=true;stopFrame();
+ if(native)sessionStorage.setItem('hab-started','1');
  const target=new URL(url,location.href);const finish=()=>location.replace(target.href);
  if(!native||!motion()||!screen.animate){finish();return;}
  showUnderlay(true);const width=screen.clientWidth||innerWidth;
@@ -46,7 +47,7 @@ if(native){
  const layer=document.createElement('div');layer.className='hab-screen';
  for(const el of [...document.body.children])if(!['SCRIPT','STYLE','LINK'].includes(el.tagName))layer.append(el);
  document.body.prepend(layer);screen=layer;
- underlay=document.createElement('div');underlay.className='hab-underlay';underlay.hidden=true;underlay.setAttribute('aria-hidden','true');underlay.append(wordmark());document.body.prepend(underlay);
+ underlay=document.createElement('div');underlay.className='hab-underlay';underlay.hidden=true;underlay.setAttribute('aria-hidden','true');document.body.prepend(underlay);
  if(game){edge=document.createElement('div');edge.className='hab-edge';edge.setAttribute('aria-hidden','true');document.body.append(edge);}
 }
 function ask({title,message,accept='Salir del juego',cancel='Seguir jugando',danger=false}){
@@ -168,7 +169,7 @@ if(native){
  App.addListener('appUrlOpen',({url})=>onUrl(url)).catch(()=>{});
  App.getLaunchUrl().then(result=>{if(result?.url&&sessionStorage.getItem('hab-launch-url')!==result.url)onUrl(result.url);}).catch(()=>{});
  const startSplash=()=>{
-  const first=!sessionStorage.getItem('hab-started');sessionStorage.setItem('hab-started','1');
+  const first=!navigating&&!sessionStorage.getItem('hab-started');sessionStorage.setItem('hab-started','1');
   if(!first){SplashScreen.hide().catch(()=>{});return;}
   const splash=document.createElement('div');splash.className='hab-splash';splash.setAttribute('aria-hidden','true');splash.append(wordmark());document.body.append(splash);
   const finish=()=>{splash.classList.add('hab-splash-out');setTimeout(()=>splash.remove(),250);};
