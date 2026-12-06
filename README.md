@@ -1,4 +1,4 @@
-# Have a Bite Mobile 5.0
+# Have a Bite Mobile
 
 Cinco juegos integrados localmente en Android e iOS con Capacitor 8: HDP, Virus!, Dobble, The Mind y Alto el Lápiz. Las interfaces, cartas y reglas provienen de los cinco proyectos anteriores. El lobby conserva sus cinco tarjetas y su identidad visual con una presentación móvil más compacta. Los clientes usan Socket.IO sobre WebSocket seguro, no cargan las páginas remotas como interfaz. Se necesita internet para jugar.
 
@@ -44,7 +44,3 @@ Configura Signing & Capabilities. Omite ios:init si ya existe la carpeta iOS.
 ## Validación
 
 58 pruebas unitarias superadas, incluidas 7 de la capa móvil mediante simulación. Se ha comprobado la sintaxis y la integridad de los servidores. Faltan la compilación de Capacitor, la verificación visual y las pruebas en dispositivos físicos. No se garantiza compatibilidad con modificaciones de servidores posteriores a los ZIP originales. Antes de publicar comprueba partidas mixtas web/móvil, teclado, reconexión y enlaces, y revisa licencias, privacidad, moderación y clasificación por edad.
-
-## Actualización 5.0
-
-Consulta [ACTUALIZACION-V5.md](ACTUALIZACION-V5.md) para aplicar la actualización, conservar tus proyectos nativos y publicar las nuevas invitaciones con imágenes específicas. [ACTUALIZACION-V4.md](ACTUALIZACION-V4.md) queda como referencia histórica de la configuración de certificados y asociaciones.
