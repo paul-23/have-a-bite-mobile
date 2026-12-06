@@ -8,10 +8,10 @@ function request(event,data={}){return new Promise((resolve,reject)=>{if(!socket
 function act(event,data={}){return request(event,data).catch(e=>{notify(e.message);return null})}
 function save(s){session=s;try{if(s)localStorage.setItem('altoSession',JSON.stringify(s));else localStorage.removeItem('altoSession')}catch{}}
 function reset(){save(null);state=null;view='';pending.clear();$('#home').hidden=false;$('#room').hidden=true;history.replaceState(null,'',location.pathname);$('#codeLabel').hidden=false;$('#create').hidden=false;$('#join h2').textContent='Únete a la mesa'}
-socket.on('connect',async()=>{$('#connection').textContent='● En línea';$('#connection').classList.add('online');if(session){const r=await act('resume',session);if(!r)reset();else {save({code:r.code,token:r.token});if(state?.phase==='write'){updateDraft();flush()}}}});
-socket.on('disconnect',()=>{$('#connection').textContent='Reconectando…';$('#connection').classList.remove('online');if(state?.phase==='write')updateDraft()});socket.on('roomClosed',m=>{reset();notify(m)});
+socket.on('connect',async()=>{if(session){const r=await act('resume',session);if(!r)reset();else {save({code:r.code,token:r.token});if(state?.phase==='write'){updateDraft();flush()}}}});
+socket.on('disconnect',()=>{if(state?.phase==='write')updateDraft()});socket.on('roomClosed',m=>{reset();notify(m)});
 for(const event of ['create','join'])$('#'+event).addEventListener('submit',async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;const r=await act(event,Object.fromEntries(new FormData(e.target)));button.disabled=false;if(r)save({code:r.code,token:r.token})});
-$('#leave').onclick=async()=>{if(confirm('¿Salir de la sala?')&&await act('leave'))reset()};$('#share').onclick=()=>window.mobile.shareRoom(state?.code);
+$('#leave').onclick=async()=>{if(await window.mobile.confirmExit(false)&&await act('leave'))reset()};$('#share').onclick=()=>window.mobile.shareRoom(state?.code);
 socket.on('state',s=>{offset=s.serverNow-Date.now();state=s;$('#home').hidden=true;$('#room').hidden=false;render()});
 const host=()=>state.host===state.me, name=id=>state.players.find(p=>p.id===id)?.name||'Jugador', norm=v=>v.toLowerCase().replace(/ñ/g,'\u0001').normalize('NFD').replace(/\p{M}/gu,'').replace(/\u0001/g,'ñ').trim();
 function button(text,event,cls='primary'){return `<button class="${cls}" data-action="${event}">${text}</button>`}

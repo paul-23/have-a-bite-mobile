@@ -7,6 +7,6 @@ const team=process.env.APPLE_TEAM_ID||'',fingerprints=(process.env.ANDROID_SHA25
 if(!/^[A-Z0-9]{10}$/.test(team)||!fingerprints.length||fingerprints.some(x=>!/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(x)))throw Error('Define APPLE_TEAM_ID (10 caracteres) y ANDROID_SHA256 (huellas SHA-256 separadas por comas).');
 await mkdir(at('link-site/.well-known/'),{recursive:true});
 await writeFile(at('link-site/.well-known/assetlinks.json'),JSON.stringify([{relation:['delegate_permission/common.handle_all_urls'],target:{namespace:'android_app',package_name:app.appId,sha256_cert_fingerprints:fingerprints}}],null,2));
-await writeFile(at('link-site/.well-known/apple-app-site-association'),JSON.stringify({applinks:{apps:[],details:[{appID:`${team}.${app.appId}`,paths:['/invite.html']}]}},null,2));
+await writeFile(at('link-site/.well-known/apple-app-site-association'),JSON.stringify({applinks:{apps:[],details:[{appID:`${team}.${app.appId}`,paths:['/invite.html',...Object.keys(config.window.GAME_URLS).map(game=>`/invite-${game}.html`)]}]}},null,2));
 await cp(at('src/config.js'),at('link-site/invite-config.js'));
 console.log('Publica el contenido de link-site en la raíz HTTPS del lobby, incluyendo .well-known.');

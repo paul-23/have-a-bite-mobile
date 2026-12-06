@@ -10,18 +10,18 @@ const origin=config.match(/HAB_INVITE_ORIGIN\s*=\s*['"]([^'"]+)['"]/);if(!origin
 const host=new URL(origin[1]).hostname;
 const appId=JSON.parse(await readFile(at('capacitor.config.json'),'utf8')).appId;
 const iosIcon='ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png';
-const iosSplash='ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png';
 const bg='#101016';
 const logo=await readFile(at('src/brand.svg'));
 const original=await exists(at(iosIcon))?await readFile(at(iosIcon)):null;
 const icon=original||await sharp({create:{width:1024,height:1024,channels:3,background:bg}}).composite([{input:await sharp(logo).resize(680,680).png().toBuffer(),gravity:'centre'}]).png().toBuffer();
-const splash=await exists(at(iosSplash))?await readFile(at(iosSplash)):await sharp({create:{width:2732,height:2732,channels:3,background:bg}}).composite([{input:await sharp(logo).resize(420,420).png().toBuffer(),gravity:'centre'}]).png().toBuffer();
+const splash=await sharp({create:{width:2732,height:2732,channels:3,background:bg}}).png().toBuffer();
+const launchMark=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path d="M64 24L108 103H20Z" fill="none" stroke="#d8fa65" stroke-width="9" stroke-linejoin="round"/></svg>');
 if(platform==='android'){
  const dir='android/app/src/main/';
  const manifest=dir+'AndroidManifest.xml';
  let xml=await readFile(at(manifest),'utf8');
- const filter=`<intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="${host}" android:path="/invite.html" />\n            </intent-filter>`;
- xml=xml.replace(/<intent-filter android:autoVerify="true">[\s\S]*?<\/intent-filter>/g,m=>m.includes('android:path="/invite.html"')?'':m);
+ const filter=`<intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                ${["/invite.html",...["hdp","virus","dobble","mind","stop"].map(g=>`/invite-${g}.html`)].map(route=>`<data android:scheme="https" android:host="${host}" android:path="${route}" />`).join("\n                ")}\n            </intent-filter>`;
+ xml=xml.replace(/<intent-filter android:autoVerify="true">[\s\S]*?<\/intent-filter>/g,m=>(m.includes('android:path="/invite.html"')||m.includes('android:pathPrefix="/invite"'))?'':m);
  if(!xml.includes('</activity>'))throw Error('No se encuentra MainActivity');
  xml=xml.replace('</activity>',`${filter}\n        </activity>`);await put(manifest,xml);
  const res=dir+'res/';
@@ -35,7 +35,7 @@ if(platform==='android'){
  await put(res+'values/hab_brand.xml',`<?xml version="1.0" encoding="utf-8"?><resources><color name="hab_launch_background">${bg}</color></resources>`);
  for(const name of ['ic_launcher','ic_launcher_round'])await put(`${res}mipmap-anydpi-v26/${name}.xml`,'<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/hab_launch_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>');
  await put(res+'drawable-nodpi/hab_splash.png',await sharp(splash).resize(1080,1080,{fit:'contain',background:bg}).png().toBuffer());
- await put(res+'drawable-nodpi/hab_launch_icon.png',await sharp({create:{width:432,height:432,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:await sharp(icon).resize(240,240).png().toBuffer(),gravity:'centre'}]).png().toBuffer());
+ await put(res+'drawable-nodpi/hab_launch_icon.png',await sharp({create:{width:432,height:432,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).composite([{input:await sharp(launchMark).resize(190,190).png().toBuffer(),gravity:'centre'}]).png().toBuffer());
  const styles=res+'values/styles.xml';let style=await readFile(at(styles),'utf8');
  const re=/(<style\s+name="AppTheme.NoActionBarLaunch"[^>]*>)([\s\S]*?)(<\/style>)/;
  if(!re.test(style))throw Error('No se encuentra AppTheme.NoActionBarLaunch');
@@ -44,7 +44,7 @@ if(platform==='android'){
 }else if(platform==='ios'){
  const assets='ios/App/App/Assets.xcassets/';
  if(!await exists(at(iosIcon))){await put(iosIcon,await sharp(icon).removeAlpha().png().toBuffer());await put(assets+'AppIcon.appiconset/Contents.json',JSON.stringify({images:[{filename:'AppIcon-512@2x.png',idiom:'universal',platform:'ios',size:'1024x1024'}],info:{author:'xcode',version:1}},null,2));}
- if(!await exists(at(iosSplash))){for(const name of ['splash-2732x2732-2.png','splash-2732x2732-1.png','splash-2732x2732.png'])await put(assets+'Splash.imageset/'+name,splash);await put(assets+'Splash.imageset/Contents.json',JSON.stringify({images:['splash-2732x2732-2.png','splash-2732x2732-1.png','splash-2732x2732.png'].map((filename,i)=>({filename,idiom:'universal',scale:`${i+1}x`})),info:{author:'xcode',version:1}},null,2));}
+ {for(const name of ['splash-2732x2732-2.png','splash-2732x2732-1.png','splash-2732x2732.png'])await put(assets+'Splash.imageset/'+name,splash);await put(assets+'Splash.imageset/Contents.json',JSON.stringify({images:['splash-2732x2732-2.png','splash-2732x2732-1.png','splash-2732x2732.png'].map((filename,i)=>({filename,idiom:'universal',scale:`${i+1}x`})),info:{author:'xcode',version:1}},null,2));}
  const project='ios/App/App.xcodeproj/project.pbxproj';let pbx=await readFile(at(project),'utf8');
  const current=[...new Set([...pbx.matchAll(/CODE_SIGN_ENTITLEMENTS\s*=\s*"?([^;"\n]+)"?;/g)].map(m=>m[1].trim()))];
  if(current.length>1)throw Error('Hay varios archivos de entitlements: añade Associated Domains manualmente en Xcode.');
@@ -59,5 +59,7 @@ if(platform==='android'){
  }
  await put(ent,content);
  if(!current.length){let count=0;pbx=pbx.replace(/(\s*)(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*[^;]+;)/g,(m,space,line)=>{if(!line.includes(appId))return m;count++;return `${space}CODE_SIGN_ENTITLEMENTS = ${relative};${space}${line}`;});if(!count)throw Error('Bundle ID personalizado: asigna el archivo de entitlements en Xcode.');await put(project,pbx);}
- console.log('iOS: Associated Domains configurado; icono y splash existentes conservados.');
+ const storyboard='ios/App/App/Base.lproj/LaunchScreen.storyboard';
+ if(await exists(at(storyboard))){let xml=await readFile(at(storyboard),'utf8');xml=xml.replace(/<color key="backgroundColor"[^>]*\/>/g,'<color key="backgroundColor" red="0.062745098" green="0.062745098" blue="0.086274510" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>');await put(storyboard,xml);}
+ console.log('iOS: Associated Domains configurado; icono conservado y fondo de arranque unificado.');
 }else throw Error('Usa android o ios.');

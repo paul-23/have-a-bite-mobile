@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { build, transform } from 'esbuild';
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +10,6 @@ await cp(at('src','lobby'),at('www'),{recursive:true});
 const games=['hdp','virus','dobble','mind','stop'];
 for(const game of games)await cp(at('src',game),at('www',game),{recursive:true});
 await cp(at('src','brand.svg'),at('www','brand.svg'));
-try { await sharp(at('ios','App','App','Assets.xcassets','AppIcon.appiconset','AppIcon-512@2x.png')).resize(256,256).png().toFile(at('www','brand.png')); } catch { await sharp(at('src','brand.svg')).resize(256,256).png().toFile(at('www','brand.png')); }
 await cp(at('src','mobile.css'),at('www','mobile.css'));
 await cp(at('src','config.js'),at('www','config.js'));
 await build({entryPoints:[at('src','bridge.js')],outfile:at('www','bridge.js'),bundle:true,minify:true,legalComments:'eof',target:'es2020',format:'iife'});

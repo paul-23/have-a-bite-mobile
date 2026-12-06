@@ -9,10 +9,20 @@
 	"android": {
 		"allowMixedContent": false
 	},
+	"plugins": {
+		"SplashScreen": {
+			"launchAutoHide": true,
+			"launchShowDuration": 2400,
+			"launchFadeOutDuration": 120,
+			"backgroundColor": "#101016",
+			"showSpinner": false
+		}
+	},
 	"packageClassList": [
 		"AppPlugin",
 		"CAPBrowserPlugin",
 		"SharePlugin",
-		"ClipboardPlugin"
+		"ClipboardPlugin",
+		"SplashScreenPlugin"
 	]
 }

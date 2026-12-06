@@ -22,6 +22,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+        
+        <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite.html" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite-hdp.html" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite-virus.html" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite-dobble.html" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite-mind.html" />
+                <data android:scheme="https" android:host="have-a-bite.onrender.com" android:path="/invite-stop.html" />
+            </intent-filter>
         </activity>
 
         <provider

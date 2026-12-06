@@ -1,4 +1,4 @@
-const socket = io(window.GAME_URLS.hdp,{transports:["websocket"],autoConnect:false,reconnection:true,reconnectionDelay:500,reconnectionDelayMax:5000,timeout:15000});
+const socket = window.mobile.connect();
 const $ = id => document.getElementById(id);
 let myId = null, roomCode = null, state = null, privateState = { hand: [] };
 let categoryMeta = [{"id": "absurdo", "name": "Absurdo", "emoji": "🌀"}, {"id": "negro", "name": "Humor negro", "emoji": "🖤"}, {"id": "fiesta", "name": "Fiesta", "emoji": "🍻"}, {"id": "picante", "name": "Picante", "emoji": "🌶️"}, {"id": "cotidiano", "name": "Vida cotidiana", "emoji": "☕"}];
@@ -48,14 +48,13 @@ async function copyText(value){
   if(navigator.clipboard && window.isSecureContext){try{await navigator.clipboard.writeText(value);return true;}catch{}}
   const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch{}field.remove();return ok;
 }
-$("share-room").addEventListener("click",async()=>{if(!roomCode)return;const url=window.mobile.invitation(roomCode);try{if(await window.mobile.share(url))return;}catch(e){if(e.name==="AbortError"||/cancel/i.test(e.message||""))return;}if(await copyText(url))toast("Enlace de invitación copiado.");else window.prompt("Copia el enlace de invitación:",url);});
+$("share-room").addEventListener("click",()=>window.mobile.shareRoom(roomCode));
 
 socket.on("connect", () => {
-  $("connection-state").textContent="En línea";
   const saved = localStorage.getItem("hdp-session");
   if(saved){try{const d=JSON.parse(saved); socket.timeout(5000).emit("resumeRoom",d,(err,result)=>{if(err)return toast("No se pudo recuperar la sesión. Recarga para reintentar.");if(!result?.ok){resetHome();toast(result?.error||"Sesión caducada.");}else showGame(result.code,result.token);});}catch{resetHome();}}
 });
-socket.on("disconnect",()=>{$("connection-state").textContent="Reconectando…";pending=false;clearTimeout(settingsTimer);settingsDraft=null;settingsAwait=null;settingsFlight=false;settingsKey="";toast("Conexión perdida. Reconectando…");});
+socket.on("disconnect",()=>{pending=false;clearTimeout(settingsTimer);settingsDraft=null;settingsAwait=null;settingsFlight=false;settingsKey="";toast("Conexión perdida. Reconectando…");});
 socket.on("roomClosed",d=>{resetHome();toast(d.message);});
 socket.on("notice", n => toast(n.message));
 socket.on("state", s => { state = s; myId=s.myId; privateState=s.private; if(settingsAwait&&sameSettings(s.settings,settingsAwait)){settingsAwait=null;settingsStatus(settingsDraft?"Sincronizando…":"✓ Cambios sincronizados");} render();if(settingsDraft&&!settingsFlight&&!settingsAwait)flushSettings(); });
@@ -115,7 +114,7 @@ $("copy-code").addEventListener("click", async () => {
 $("start-game").addEventListener("click", () => emitAck("startGame", {}));
 $("next-round").addEventListener("click", () => emitAck("nextRound", {}));
 $("restart-game").onclick=()=>emitAck("restartGame",{});
-$("leave-room").onclick=$("back-home").onclick=()=>emitAck("leaveRoom",{},resetHome);
+$("leave-room").onclick=$("back-home").onclick=async()=>{if(await window.mobile.confirmExit(false))emitAck("leaveRoom",{},resetHome);};
 function sameSettings(a,b){return !!a&&!!b&&a.targetScore===b.targetScore&&a.categories.length===b.categories.length&&a.categories.every(c=>b.categories.includes(c));}
 function settingsStatus(text){$("settings-status").textContent=text;}
 function queueSettings(){
@@ -261,9 +260,7 @@ function selectedCategories(id){return [...$(id).querySelectorAll("input:checked
 function renderCategories(id,selected){$(id).replaceChildren(...categoryMeta.map(c=>{const label=document.createElement("label");label.className="category-tile";const input=document.createElement("input");input.type="checkbox";input.value=c.id;input.checked=selected.includes(c.id);const icon=document.createElement("span");icon.className="category-icon";icon.textContent=c.emoji;const name=document.createElement("span");name.textContent=c.name;label.append(input,icon,name);return label;}));}
 renderCategories("create-categories",categoryMeta.map(c=>c.id));
 
-window.returnToLobby=()=>{if(roomCode){if(!window.confirm("¿Salir de la sala y volver a Have a Bite?"))return;if(!socket.connected){toast("Sin conexión. Espera a que se restablezca.");return;}emitAck("leaveRoom",{},()=>{resetHome();window.mobile.lobby();});}else if(!pending)window.mobile.lobby();};
+window.returnToLobby=()=>window.mobile.leaveToLobby(socket,roomCode||localStorage.getItem("hdp-session"),"leaveRoom",()=>localStorage.removeItem("hdp-session"));
 $("portal-back").addEventListener("click",e=>{e.preventDefault();window.returnToLobby();});
 $("return-lobby").addEventListener("click",window.returnToLobby);
-socket.on("connect_error",()=>{$("connection-state").textContent="Conectando…";});
-window.addEventListener("hab-resume",()=>{if(!socket.connected)socket.connect();});
-socket.connect();
+window.mobile.bindGame(socket,window.returnToLobby);
