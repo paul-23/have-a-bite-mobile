@@ -18,6 +18,12 @@
 			"showSpinner": false
 		}
 	},
+	"ios": {
+		"scrollEnabled": false,
+		"contentInset": "never",
+		"backgroundColor": "#101016",
+		"zoomEnabled": false
+	},
 	"packageClassList": [
 		"AppPlugin",
 		"CAPBrowserPlugin",

@@ -7,21 +7,22 @@ const source=readFileSync(new URL('mobile-utils.js',src),'utf8').replace(/export
 const games={hdp:'https://hdp-online.onrender.com/',virus:'https://virus-online-3hni.onrender.com/',dobble:'https://dobble-online-wb3s.onrender.com/',mind:'https://the-mind-9y2n.onrender.com/',stop:'https://alto-el-lapiz.onrender.com/'};
 function emitter(){const handlers=new Map();return {on(name,fn){if(!handlers.has(name))handlers.set(name,[]);handlers.get(name).push(fn);},fire(name,...args){for(const fn of handlers.get(name)||[])fn(...args);}};}
 function element(tag='div'){
- const events=emitter(),classes=new Set(),el={tagName:tag.toUpperCase(),children:[],dataset:{},style:{},clientWidth:390,isConnected:true,hidden:false,textContent:'',open:false,className:'',classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},contains(x){return classes.has(x)}},append(...nodes){for(const n of nodes){n.parentElement=el;el.children.push(n);}},prepend(n){n.parentElement=el;el.children.unshift(n)},setAttribute(key,value){if(key==='open')el.open=true;el[key]=value},addEventListener:events.on,focus(){},matches(){return false},remove(){el.isConnected=false;if(el.parentElement)el.parentElement.children=el.parentElement.children.filter(x=>x!==el)},showModal(){el.open=true},close(value){el.returnValue=value;el.open=false;events.fire('close')},fire:events.fire};return el;
+ const events=emitter(),classes=new Set(),el={tagName:tag.toUpperCase(),children:[],dataset:{},style:{setProperty(key,value){this[key]=value}},clientWidth:390,isConnected:true,hidden:false,textContent:'',open:false,className:'',classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},contains(x){return classes.has(x)}},append(...nodes){for(const n of nodes){n.parentElement=el;el.children.push(n);}},prepend(n){n.parentElement=el;el.children.unshift(n)},setAttribute(key,value){if(key==='open')el.open=true;el[key]=value},addEventListener:events.on,setPointerCapture(){},focus(){},matches(){return false},remove(){el.isConnected=false;if(el.parentElement)el.parentElement.children=el.parentElement.children.filter(x=>x!==el)},showModal(){el.open=true},close(value){el.returnValue=value;el.open=false;events.fire('close')},fire:events.fire};return el;
 }
-function setup(game,{rejectShare=false,ack=true,started=false}={}){
+function setup(game,{rejectShare=false,ack=true,started=false,platform='android',reducedMotion=true,parentHost=null,legacyFrame=false}={}){
  const body=element('body'),html=element('html'),status=element('span'),docEvents=emitter(),winEvents=emitter(),storage=new Map(),session=new Map(),shares=[],emits=[],paths=[],appEvents={};
- if(started)session.set('hab-started','1');
+ if(started)session.set('hab-started','1');if(legacyFrame)session.set('hab-ios-no-frame','1');
  const active=()=>body.children.find(e=>e.tagName==='DIALOG'&&e.open);
- const document={body,documentElement:html,readyState:'loading',activeElement:body,createElement:element,querySelector(q){return q==='[data-hab-connection]'?status:q==='dialog[open]'?active():null},querySelectorAll(){return []},addEventListener:docEvents.on};
+ const document={body,documentElement:html,readyState:'loading',activeElement:body,createElement:element,querySelector(q){return q==='[data-hab-connection]'?status:q==='dialog[open]'?active():q==='.hab-screen'?body.children.find(e=>e.className==='hab-screen'):null},querySelectorAll(){return []},addEventListener:docEvents.on};
  const pathname=game?`/${game}/index.html`:'/index.html';
- const location={pathname,href:`https://localhost${pathname}`,origin:'https://localhost',replace(url){paths.push(url)}};
+ const location={pathname,protocol:'https:',host:'localhost',href:`https://localhost${pathname}`,origin:'https://localhost',replace(url){paths.push(url)}};
  const navigator={onLine:true};
- const window={GAME_URLS:games,HAB_INVITE_ORIGIN:'https://have-a-bite.onrender.com',HAB_NATIVE_INVITES:true,addEventListener:winEvents.on,dispatchEvent:e=>winEvents.fire(e.type)};
+ const window={document,Event,GAME_URLS:games,HAB_INVITE_ORIGIN:'https://have-a-bite.onrender.com',HAB_NATIVE_INVITES:true,addEventListener:winEvents.on,dispatchEvent:e=>winEvents.fire(e.type)};
+ window.parent=parentHost?{habIOSHost:parentHost}:window;
  const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};const sessionStorage={getItem:k=>session.get(k)||null,setItem:(k,v)=>session.set(k,v)};
  const socketEvents=emitter(),manager=emitter();const socket={connected:false,io:manager,on:socketEvents.on,connect(){socket.connected=true;socketEvents.fire('connect');return socket},disconnect(){socket.connected=false;socketEvents.fire('disconnect');return socket},timeout(){return socket},emit(name,data,done){emits.push(name);done(null,{ok:ack});return socket}};
- const context={window,document,location,navigator,localStorage,sessionStorage,URL,Event,innerWidth:390,matchMedia:()=>({matches:true}),performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,Capacitor:{isNativePlatform:()=>true,getPlatform:()=> 'android'},App:{addListener:(name,fn)=>{appEvents[name]=fn;return Promise.resolve()},getLaunchUrl:()=>Promise.resolve(null),exitApp(){}},Browser:{open:async()=>{}},Share:{share:async data=>{shares.push(data);if(rejectShare)throw Error('Share canceled')}},SplashScreen:{hide:async()=>{}},Clipboard:{write:async()=>{}},io:()=>socket};
- vm.runInNewContext(source,context);return {mobile:window.mobile,socket,status,navigator,winEvents,socketEvents,manager,shares,emits,paths,appEvents,active,body,storage,session,docEvents};
+ const context={window,document,location,navigator,localStorage,sessionStorage,URL,Event,innerWidth:390,matchMedia:()=>({matches:reducedMotion}),getComputedStyle:()=>({getPropertyValue:()=> '0px'}),performance,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout,Capacitor:{isNativePlatform:()=>true,getPlatform:()=>platform},App:{addListener:(name,fn)=>{appEvents[name]=fn;return Promise.resolve()},getLaunchUrl:()=>Promise.resolve(null),exitApp(){}},Browser:{open:async()=>{}},Share:{share:async data=>{shares.push(data);if(rejectShare)throw Error('Share canceled')}},SplashScreen:{hide:async()=>{}},Clipboard:{write:async()=>{}},io:()=>socket};
+ vm.runInNewContext(source,context);return {mobile:window.mobile,socket,status,navigator,winEvents,socketEvents,manager,shares,emits,paths,appEvents,active,body,storage,session,docEvents,win:window,html};
 }
 for(const game of Object.keys(games))test(`bridge ${game}: conexión y menú nativo de invitación`,async()=>{
  const f=setup(game);f.mobile.bindGame(f.mobile.connect(),()=>{});assert.equal(f.status.textContent,'En línea');assert.equal(f.status.dataset.status,'online');
@@ -46,4 +47,80 @@ test('la navegación interna conserva la marca de arranque',()=>{
 });
 test('la barra nativa aplica la zona segura superior una sola vez',()=>{
  const css=readFileSync(new URL('mobile.css',src),'utf8');const screen=css.match(/\.hab-screen\{([^}]+)\}/g).find(rule=>rule.includes('position:fixed'));assert.match(screen,/padding:0 env\(safe-area-inset-right/);assert.match(css,/html\.hab-native \.hab-screen>header\{[^}]*top:0;[^}]*padding-block:calc\(5px \+ env\(safe-area-inset-top,0px\)\) 5px/);assert.match(css,/html\.hab-native \.hab-screen>header::before\{content:none\}/);
+});
+
+function embedGame(lobby,game,options={}){
+ const host=lobby.win.habIOSHost;
+ lobby.mobile.navigate(`https://localhost/${game}/index.html`);
+ const frame=lobby.body.children.find(e=>e.className==='hab-game-frame'&&e.style.visibility==='hidden');
+ assert.ok(frame);
+ const child=setup(game,{platform:'ios',parentHost:host,...options});
+ frame.contentWindow=child.win;
+ child.mobile.bindGame(child.mobile.connect(),()=>{});
+ child.win.returnToLobby=()=>child.mobile.leaveToLobby(child.socket,child.mobile.hasSession(),'leave',()=>child.storage.delete(game==='stop'?'altoSession':`${game}-session`));
+ child.docEvents.fire('DOMContentLoaded');
+ assert.equal(frame.style.visibility,'visible');
+ return {frame,child,host};
+}
+test('iOS conserva el lobby real al abrir y cerrar los cinco juegos',async()=>{
+ const lobby=setup(null,{platform:'ios',started:true});
+ const screen=lobby.body.children.find(e=>e.className==='hab-screen');
+ const edge=lobby.body.children.find(e=>e.className==='hab-edge');
+ for(const game of Object.keys(games)){
+  const {frame,child,host}=embedGame(lobby,game);
+  assert.equal(host.current,child.mobile);assert.equal(screen.inert,true);assert.equal(edge.hidden,false);
+  assert.equal(child.body.children.some(e=>e.className==='hab-splash'),false);
+  assert.equal(child.body.children.some(e=>e.className==='hab-edge'),false);
+  await child.win.returnToLobby();
+  assert.equal(frame.isConnected,false);assert.equal(screen.inert,false);assert.equal(edge.hidden,true);
+  assert.equal(host.current,null);assert.deepEqual(lobby.paths,[]);assert.deepEqual(child.paths,[]);
+  assert.equal(lobby.body.children.find(e=>e.className==='hab-screen'),screen);
+ }
+});
+test('iOS reenvía compartir y reconexión desde el marco al componente nativo principal',async()=>{
+ const lobby=setup(null,{platform:'ios',started:true});const {child}=embedGame(lobby,'mind');
+ assert.equal(child.appEvents.appUrlOpen,undefined);assert.equal(child.appEvents.appStateChange,undefined);
+ await child.mobile.shareRoom('ABC234');assert.equal(lobby.shares.length,1);assert.equal(child.shares.length,0);
+ child.socket.disconnect();lobby.appEvents.appStateChange({isActive:true});assert.equal(child.socket.connected,true);
+ await child.win.returnToLobby();
+});
+test('iOS desliza el marco desde el lobby real y cancela o confirma sin recargar',async()=>{
+ const lobby=setup(null,{platform:'ios',started:true,reducedMotion:false});const {frame,child}=embedGame(lobby,'dobble');
+ const edge=lobby.body.children.find(e=>e.className==='hab-edge');
+ const pointer=(x,y=150)=>({isPrimary:true,button:0,pointerId:1,clientX:x,clientY:y});
+ edge.fire('pointerdown',pointer(8));edge.fire('pointermove',pointer(39));await new Promise(r=>setTimeout(r,5));
+ assert.equal(frame.style.transform,'translate3d(31px,0,0)');
+ edge.fire('pointercancel',pointer(39));await new Promise(r=>setTimeout(r,5));assert.equal(frame.style.transform,'');assert.equal(frame.isConnected,true);
+ edge.fire('pointerdown',pointer(8));edge.fire('pointermove',pointer(210));edge.fire('pointerup',pointer(210));await new Promise(r=>setTimeout(r,5));
+ assert.equal(frame.isConnected,false);assert.equal(child.socket.connected,false);assert.deepEqual(lobby.paths,[]);
+});
+test('iOS cancelar la salida de una sala conserva marco, sesión y WebSocket',async()=>{
+ const lobby=setup(null,{platform:'ios',started:true});const {frame,child}=embedGame(lobby,'virus');
+ child.storage.set('virus-session',JSON.stringify({code:'ABC234',token:'t'}));
+ const leaving=child.win.returnToLobby();assert.equal(child.active().children[1].textContent,'¿Salir del juego?');
+ child.active().children.at(-1).children[0].onclick();await leaving;
+ assert.equal(frame.isConnected,true);assert.equal(child.socket.connected,true);assert.equal(child.mobile.hasSession(),true);assert.deepEqual(child.emits,[]);
+ const confirm=child.win.returnToLobby();child.active().children.at(-1).children[1].onclick();await confirm;
+ assert.equal(frame.isConnected,false);assert.equal(child.mobile.hasSession(),false);assert.deepEqual(child.emits,['leave']);assert.deepEqual(lobby.paths,[]);
+});
+test('iOS limita desplazamiento nativo al contenido, sin sumar dos zonas seguras',()=>{
+ const config=JSON.parse(readFileSync(new URL('../capacitor.config.json',import.meta.url),'utf8'));
+ assert.equal(config.ios.scrollEnabled,false);assert.equal(config.ios.contentInset,'never');
+ const css=readFileSync(new URL('mobile.css',src),'utf8');
+ assert.match(css,/html\.hab-ios \.hab-screen\{[^}]*overflow:hidden/);
+ assert.match(css,/html\.hab-ios \.hab-screen>header\{[^}]*position:relative;flex:0 0 auto/);
+ assert.match(css,/html\.hab-ios \.hab-screen>main\{[^}]*overflow-y:auto;overscroll-behavior:none/);
+});
+
+test('iOS recibe una invitación mientras un juego está abierto sin sustituir el lobby',async()=>{
+ const lobby=setup(null,{platform:'ios',started:true});const {frame,child,host}=embedGame(lobby,'mind');
+ const url='https://have-a-bite.onrender.com/invite-virus.html?room=ABC234';
+ assert.equal(await lobby.mobile.routeInvitation(url),true);
+ const next=lobby.body.children.find(e=>e.className==='hab-game-frame'&&e!==frame);assert.ok(next);assert.equal(new URL(next.src).searchParams.get('room'),'ABC234');assert.equal(frame.isConnected,true);
+ const virus=setup('virus',{platform:'ios',parentHost:host});next.contentWindow=virus.win;virus.mobile.bindGame(virus.socket,()=>{});virus.docEvents.fire('DOMContentLoaded');
+ assert.equal(frame.isConnected,false);assert.equal(host.current,virus.mobile);assert.deepEqual(lobby.paths,[]);await virus.mobile.leaveToLobby(virus.socket,false,'leave',()=>{});
+});
+test('iOS conserva un modo compatible sin transición oscura si el marco no está disponible',()=>{
+ const lobby=setup(null,{platform:'ios',started:true,legacyFrame:true});assert.equal(lobby.win.habIOSHost,undefined);
+ lobby.mobile.navigate('https://localhost/hdp/index.html');assert.deepEqual(lobby.paths,['https://localhost/hdp/index.html']);assert.equal(lobby.body.children.some(e=>e.className==='hab-game-frame'),false);
 });

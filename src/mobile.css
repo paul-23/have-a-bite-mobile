@@ -104,3 +104,18 @@ html.hab-native .hab-screen>header{box-sizing:border-box;top:0;height:calc(56px 
 html.hab-native .hab-screen>header::before{content:none}
 html.hab-native .hab-screen>header .hab-back{width:44px;height:44px;min-height:44px;flex-basis:44px;border-radius:13px}
 html.hab-native body[data-screen=lobby] .hab-screen>header{justify-content:flex-start}
+
+html.hab-ios,html.hab-ios body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html.hab-ios .hab-screen{display:flex;flex-direction:column;overflow:hidden;padding:0;overscroll-behavior:none;scroll-padding-top:0}
+html.hab-ios .hab-screen>header{position:relative;flex:0 0 auto;z-index:20;top:auto;height:calc(56px + var(--hab-safe-top,env(safe-area-inset-top,0px)));min-height:calc(56px + var(--hab-safe-top,env(safe-area-inset-top,0px)));padding-top:calc(5px + var(--hab-safe-top,env(safe-area-inset-top,0px)));padding-left:max(12px,var(--hab-safe-left,env(safe-area-inset-left,0px)));padding-right:max(12px,var(--hab-safe-right,env(safe-area-inset-right,0px)))}
+html.hab-ios .hab-screen>main{flex:1 1 0;min-height:0;width:100%;margin-block:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding-bottom:calc(24px + var(--hab-safe-bottom,env(safe-area-inset-bottom,0px)));scroll-padding-block:12px 24px}
+html.hab-ios .hab-edge{top:calc(56px + var(--hab-safe-top,env(safe-area-inset-top,0px)));bottom:var(--hab-safe-bottom,env(safe-area-inset-bottom,0px))}
+html.hab-ios .hab-screen.hab-moving{will-change:auto}
+.hab-game-frame{position:fixed;inset:0;width:100%;height:100%;display:block;border:0;background:#101016;z-index:30;overscroll-behavior:none;will-change:transform}
+.hab-covered{pointer-events:none}
+.hab-covered .art *,.hab-covered .hero-art *,.hab-covered .orbit,.hab-covered .orb{animation-play-state:paused!important}
+.hab-safe-probe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+
+.hab-host-edge{z-index:40}.hab-host-edge[hidden]{display:none!important}
+
+@media(orientation:landscape){html.hab-ios .hab-screen>main{padding-left:max(16px,var(--hab-safe-left,env(safe-area-inset-left,0px)));padding-right:max(16px,var(--hab-safe-right,env(safe-area-inset-right,0px)))}}

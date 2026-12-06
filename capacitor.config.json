@@ -17,5 +17,11 @@
       "backgroundColor": "#101016",
       "showSpinner": false
     }
+  },
+  "ios": {
+    "scrollEnabled": false,
+    "contentInset": "never",
+    "backgroundColor": "#101016",
+    "zoomEnabled": false
   }
 }
