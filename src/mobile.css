@@ -35,3 +35,15 @@ body[data-screen=hdp] #toast,body:not([data-screen=lobby]) #toast{bottom:calc(16
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 body>header{top:env(safe-area-inset-top,0px)}
 body>header::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit;pointer-events:none}
+
+html{background:#101016}
+body.hab-dragging{will-change:transform;box-shadow:-12px 0 36px #0005}
+.hab-splash{position:fixed;inset:0;z-index:10000;display:grid;align-content:center;justify-items:center;gap:22px;background:#101016;color:#f7f6f2;transition:opacity .25s ease;pointer-events:auto}
+.hab-splash img{width:112px;height:112px;animation:hab-reveal .65s cubic-bezier(.2,.75,.2,1) both}
+.hab-splash strong{font:800 30px/1 system-ui;letter-spacing:-1.6px;animation:hab-reveal .65s .08s both}
+.hab-splash-out{opacity:0;pointer-events:none}
+@keyframes hab-reveal{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(pointer:coarse){button:not(:disabled),[role=button],a.play{touch-action:manipulation}body>header .hab-back{border-radius:16px;flex-basis:48px;width:48px;height:48px}body>header #leave,body:not([data-screen=lobby]) #share{min-height:48px}a.play:active,button:not(:disabled):active{filter:brightness(.91)}input,textarea,select{scroll-margin-block:85px 24px}}
+@media(hover:none){body[data-screen=lobby] .game-card:hover{transform:none}}
+
+.hab-splash img{border-radius:24px}

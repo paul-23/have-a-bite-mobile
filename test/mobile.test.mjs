@@ -8,3 +8,8 @@ test('rechaza entradas inválidas',()=>{assert.equal(roomCodeFromUrl('https://ev
 import {isBackSwipe} from '../src/mobile-utils.js';
 test('deslizamiento desde el borde',()=>assert.equal(isBackSwipe({x:10,y:100,time:0},{x:130,y:110,time:300},390),true));
 test('ignora desplazamientos verticales, lentos y fuera del borde',()=>{for(const [a,b] of [[{x:30,y:0,time:0},{x:160,y:0,time:200}],[{x:10,y:0,time:0},{x:150,y:120,time:200}],[{x:10,y:0,time:0},{x:150,y:0,time:900}]])assert.equal(isBackSwipe(a,b,390),false)});
+import {parseDeepLink,appInvitationUrl} from '../src/mobile-utils.js';
+const origin='https://have-a-bite.onrender.com',games={hdp:base,virus:'https://virus-online-3hni.onrender.com/',dobble:'https://dobble-online-wb3s.onrender.com/',mind:'https://the-mind-9y2n.onrender.com',stop:'https://alto-el-lapiz.onrender.com/'};
+test('enlaces nativos de los cinco juegos',()=>{for(const game of Object.keys(games)){const url=appInvitationUrl(origin,game,'ABC234',games);assert.deepEqual(parseDeepLink(url,origin,games),{game,code:'ABC234'});}});
+test('invitaciones web originales siguen siendo compatibles',()=>{for(const [game,url] of Object.entries(games))assert.deepEqual(parseDeepLink(invitationUrl(url,'ABC234'),origin,games),{game,code:'ABC234'});});
+test('rechaza dominios ajenos, rutas falsas y juegos no registrados',()=>{for(const url of ['https://evil.example/invite.html?game=hdp&room=ABC234',origin+'/fake?game=hdp&room=ABC234',origin+'/invite.html?game=constructor&room=ABC234',origin+'/invite.html?game=hdp&room=ABC234&room=XYZ234',origin+'/invite.html?game=hdp&game=virus&room=ABC234',origin+'/invite.html?game=hdp&room=OOOOOO','http://have-a-bite.onrender.com/invite.html?game=hdp&room=ABC234'])assert.equal(parseDeepLink(url,origin,games),null);});

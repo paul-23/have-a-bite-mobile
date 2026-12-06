@@ -1,1 +1,21 @@
-{"appId":"com.haveabite.games","appName":"Have a Bite","webDir":"www","server":{"hostname":"localhost","androidScheme":"https"},"android":{"allowMixedContent":false}}
+{
+  "appId": "com.haveabite.games",
+  "appName": "Have a Bite",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 1200,
+      "launchFadeOutDuration": 180,
+      "backgroundColor": "#101016",
+      "showSpinner": false
+    }
+  }
+}

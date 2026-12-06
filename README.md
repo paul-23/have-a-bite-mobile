@@ -48,3 +48,7 @@ Configura Signing & Capabilities. Omite ios:init si ya existe la carpeta iOS.
 ## Cambios de interfaz 3.0
 
 Cabeceras compactas persistentes, botón de regreso en los cinco juegos, eliminación de pies de página y bloques promocionales, protección de áreas seguras, controles táctiles y bloqueo del zoom de página. En iOS, el gesto horizontal desde el borde izquierdo es implementado dentro de la aplicación (no es el gesto nativo de UINavigationController); utiliza la misma confirmación de salida que el botón de regreso. En Android se conserva la navegación mediante el botón del sistema. Si hay un campo de texto enfocado, el retroceso lo desenfoca primero. Las reglas, mazos, servidores y protocolos de red no cambian. Las pruebas físicas de gestos, teclado, zoom, áreas seguras y compilación siguen pendientes. No se debe sustituir una URL configurada localmente por el valor vacío de Stop al actualizar.
+
+## Actualización 4.0
+
+Consulta [ACTUALIZACION-V4.md](ACTUALIZACION-V4.md) para conservar tus proyectos nativos, configurar las invitaciones y generar los recursos de Android.

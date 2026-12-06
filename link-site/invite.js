@@ -1,0 +1,3 @@
+const params=new URLSearchParams(location.search),game=params.get('game'),room=(params.get('room')||'').toUpperCase(),games=window.GAME_URLS||{};
+const status=document.getElementById('status'),join=document.getElementById('join');
+try{if(!Object.hasOwn(games,game)||!games[game]||!(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/).test(room))throw Error();const url=new URL(games[game]);if(url.protocol!=='https:')throw Error();url.searchParams.set('room',room);join.href=url.href;join.hidden=false;status.textContent=`Invitación a la sala ${room}`;location.replace(url.href);}catch{status.textContent='La invitación no es válida.';}
